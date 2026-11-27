@@ -1,0 +1,16 @@
+{
+  "name": "붕어빵 타이쿤",
+  "short_name": "붕어빵",
+  "description": "겨울밤 포장마차에서 붕어빵을 직접 구워 파는 타이쿤 게임. 기록은 폰 안에만 저장됩니다.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#1B1830",
+  "theme_color": "#2A2440",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

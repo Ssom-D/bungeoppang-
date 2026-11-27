@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>붕어빵 타이쿤</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="붕어빵">
+<meta name="theme-color" content="#2A2440">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --night:#2A2440; --night-deep:#1B1830; --sky:#3A3260;
+  --paper:#FFF6E8; --surface:#fff; --ink:#2B2520; --muted:#6B6057; --line:#E6D9C6;
+  --wood:#9A6B45; --wood-deep:#6E4A2E; --iron:#3C3A40; --iron-deep:#26242A;
+  --batter:#F4E4BF; --golden:#E2A94C; --brown:#B97A2F; --burnt:#3E2A1C;
+  --accent:#E8743C; --accent-ink:#fff; --good:#3E9B6B; --danger:#C9463D; --warn:#E9B437;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--night-deep);overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;padding-top:env(safe-area-inset-top)}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--night-deep) 0%,var(--night) 35%,var(--sky) 100%);position:relative;overflow:hidden}
+button{font-family:inherit;font-size:14px;font-weight:700;border:0;border-radius:10px;padding:9px 12px;cursor:pointer;color:var(--ink);background:var(--paper)}
+button:disabled{opacity:.45;cursor:default}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-ghost{background:rgba(255,255,255,.14);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+
+/* 눈 */
+.snow{position:absolute;top:-10px;color:#fff;opacity:.7;font-size:10px;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh)}}
+
+/* 상단 */
+#top{display:flex;align-items:center;gap:8px;padding:8px 12px 6px;color:#fff;position:relative;z-index:2}
+#top .day{font-weight:800;font-size:16px}
+#top .pill{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700;background:rgba(0,0,0,.3);padding:5px 10px;border-radius:999px;font-variant-numeric:tabular-nums}
+#top .pill.money{background:rgba(233,180,55,.25)}
+#top .pill.time.hot{background:var(--danger)}
+#top .icon{background:rgba(255,255,255,.14);color:#fff;padding:6px 9px;border-radius:9px;font-size:15px;line-height:1}
+#top .spacer{flex:1}
+
+/* 손님 줄 */
+#queueWrap{padding:2px 10px 6px;position:relative;z-index:2}
+#queueLabel{color:rgba(255,255,255,.8);font-size:11.5px;font-weight:600;margin:0 2px 4px}
+#queue{display:flex;gap:8px;min-height:96px;align-items:flex-end}
+.cust{flex:1 1 0;min-width:0;max-width:120px;background:rgba(255,255,255,.95);border-radius:14px;padding:6px 6px 7px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;position:relative;border:2px solid transparent;transition:transform .1s}
+.cust.ready{border-color:var(--good);box-shadow:0 0 0 3px rgba(62,155,107,.25)}
+.cust.angry{border-color:var(--danger)}
+.cust .face{line-height:0} .cust .face svg{display:block}
+.cust .order{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;font-size:13px;font-weight:800;line-height:1.2}
+.cust .order span{background:var(--paper);border-radius:6px;padding:1px 4px}
+.cust .pat{width:100%;height:6px;background:#E6DCCB;border-radius:3px;overflow:hidden}
+.cust .pat i{display:block;height:100%;background:var(--good);width:100%}
+.cust .pat i.mid{background:var(--warn)} .cust .pat i.low{background:var(--danger)}
+.cust.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#queue .empty{color:rgba(255,255,255,.6);font-size:13px;font-weight:600;align-self:center;padding:30px 4px;width:100%;text-align:center}
+
+/* 포장마차 본체 */
+#stall{flex:1;min-height:0;margin:0 8px;background:linear-gradient(180deg,#B4552F,#8E3F22 46px,var(--iron) 46px,var(--iron) 100%);border-radius:18px 18px 0 0;display:flex;flex-direction:column;position:relative;z-index:2;box-shadow:0 -6px 24px rgba(0,0,0,.35)}
+#stall::before{content:"";position:absolute;left:0;right:0;top:0;height:46px;background:repeating-linear-gradient(90deg,transparent 0 28px,rgba(255,255,255,.18) 28px 56px);border-radius:18px 18px 0 0;pointer-events:none}
+#stallSign{position:absolute;top:12px;left:0;right:0;text-align:center;color:#fff;font-weight:800;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.4);letter-spacing:1px;pointer-events:none}
+#grill{flex:1;min-height:0;margin:54px 10px 8px;display:grid;gap:8px;align-content:center;justify-content:center}
+#stall[data-cols="2"] #grill{grid-template-columns:repeat(2,minmax(0,120px))}
+#stall[data-cols="3"] #grill{grid-template-columns:repeat(3,minmax(0,110px))}
+#stall[data-cols="4"] #grill{grid-template-columns:repeat(4,minmax(0,92px))}
+.mold{aspect-ratio:1/1.15;background:radial-gradient(ellipse at 50% 45%,#4A474F,var(--iron-deep) 70%);border-radius:16px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 0 3px 8px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.08);overflow:hidden}
+.mold svg{width:82%;height:auto;display:block}
+.mold .fish{fill:#1F1D23}
+.mold.cookA .fish,.mold.flip .fish{fill:var(--batter)}
+.mold.cookB .fish{fill:var(--golden)}
+.mold.done .fish{fill:var(--brown)}
+.mold.burnt .fish{fill:var(--burnt)}
+.mold .feat{display:none}
+.mold .feat.line{fill:none;stroke:rgba(70,40,10,.28);stroke-width:2.6;stroke-linecap:round}
+.mold .feat.rim{fill:none;stroke:rgba(70,40,10,.22);stroke-width:5}
+.mold.cookA .feat,.mold.flip .feat,.mold.cookB .feat,.mold.done .feat{display:block}
+.mold.cookA .feat.line,.mold.flip .feat.line{stroke:rgba(120,90,40,.22)}
+.mold.cookA .feat.rim,.mold.flip .feat.rim{stroke:rgba(120,90,40,.18)}
+.mold.done .feat.rim{stroke:rgba(70,40,10,.32)}
+.mold.burnt .feat.line,.mold.burnt .feat.rim{display:block;stroke:rgba(255,220,180,.16)}
+.mold .fill{position:absolute;font-size:17px;top:34%;left:54%;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.mold .bar{position:absolute;left:10%;right:10%;bottom:8%;height:7px;background:rgba(0,0,0,.45);border-radius:4px;overflow:hidden}
+.mold .bar i{display:block;height:100%;width:0;background:var(--warn)}
+.mold.cookB .bar i{background:var(--accent)}
+.mold .tag{position:absolute;top:6%;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:800;color:#fff;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.mold.flip{animation:pulse .6s infinite alternate}
+.mold.done{animation:pulse .9s infinite alternate}
+.mold.flip .tag{background:var(--warn);color:#2B2520}
+.mold.done .tag{background:var(--good)}
+.mold.burnt .tag{background:var(--danger)}
+.mold.empty .tag{background:rgba(255,255,255,.15);font-weight:600}
+@keyframes pulse{to{box-shadow:inset 0 3px 8px rgba(0,0,0,.5),0 0 0 3px rgba(255,255,255,.6)}}
+.mold .steam{position:absolute;top:4%;right:8%;font-size:14px;opacity:.8;animation:steam 1.2s infinite}
+@keyframes steam{0%{transform:translateY(0);opacity:.8}100%{transform:translateY(-8px);opacity:0}}
+.pop{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:900;font-size:14px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);animation:popup .9s forwards;pointer-events:none;white-space:nowrap}
+@keyframes popup{to{transform:translate(-50%,-160%);opacity:0}}
+
+/* 진열대 + 속 선택 */
+#bottom{margin:0 8px;background:linear-gradient(180deg,var(--wood),var(--wood-deep));border-radius:0 0 16px 16px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));position:relative;z-index:2}
+#trayLabel,#fillLabel{color:rgba(255,255,255,.85);font-size:11.5px;font-weight:700;margin:0 2px 4px;display:flex;justify-content:space-between}
+#tray{display:flex;gap:6px;flex-wrap:wrap;min-height:34px;background:rgba(0,0,0,.25);border-radius:10px;padding:5px}
+.stock{display:inline-flex;align-items:center;gap:4px;background:var(--paper);border-radius:8px;padding:4px 8px;font-size:13px;font-weight:800}
+.stock .n{background:var(--ink);color:#fff;border-radius:6px;padding:0 6px;font-size:12px}
+#tray .none{color:rgba(255,255,255,.7);font-size:12.5px;font-weight:600;padding:4px 6px}
+#fills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0;margin-top:6px}
+#fills::-webkit-scrollbar{display:none}
+.fillchip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;background:rgba(255,255,255,.9);border:2px solid transparent;border-radius:12px;padding:5px 10px;cursor:pointer;min-width:62px}
+.fillchip.on{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(232,116,60,.25)}
+.fillchip .em{font-size:20px;line-height:1.1}
+.fillchip .nm{font-size:11.5px;font-weight:800}
+.fillchip .pr{font-size:10.5px;font-weight:600;color:var(--muted)}
+
+/* 토스트 */
+#toast{position:absolute;left:50%;transform:translateX(-50%);top:calc(50px + env(safe-area-inset-top));max-width:92%;background:rgba(20,18,30,.92);color:#fff;font-size:13.5px;font-weight:600;line-height:1.45;padding:9px 14px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;text-align:center}
+#toast.show{opacity:1}
+#toast.err{background:rgba(170,45,40,.95)}
+
+/* 모달 */
+.modal{position:fixed;inset:0;background:rgba(10,8,20,.6);display:none;align-items:flex-end;justify-content:center;z-index:100}
+.modal.show{display:flex}
+.sheet{background:var(--paper);color:var(--ink);width:100%;max-width:520px;max-height:90dvh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));-webkit-user-select:text;user-select:text}
+.sheet h2{margin:0 0 10px;font-size:19px}
+.sheet h3{margin:16px 0 8px;font-size:14px;color:var(--muted)}
+.sheet p,.sheet li{font-size:14px;line-height:1.65;font-weight:500}
+.sheet ul{padding-left:18px;margin:6px 0}
+.sheet .btns{display:flex;gap:8px;margin-top:16px}
+.sheet .btns button{flex:1;padding:12px;font-size:15px}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+.kv:last-child{border-bottom:0}
+.kv b{font-weight:800;font-variant-numeric:tabular-nums}
+.big{font-size:28px;font-weight:900;text-align:center;margin:6px 0 2px;color:var(--accent)}
+.sub{text-align:center;color:var(--muted);font-size:13px;font-weight:600;margin-bottom:8px}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .em{font-size:26px;width:34px;text-align:center}
+.item .tx{flex:1;min-width:0}
+.item .tx .t{font-weight:800;font-size:14.5px}
+.item .tx .d{font-size:12.5px;color:var(--muted);font-weight:500;line-height:1.4}
+.item button{white-space:nowrap;min-width:84px;padding:9px 10px;font-size:13px}
+.item button.buy{background:var(--accent);color:#fff}
+.item button.max{background:#E6DCCB;color:var(--muted)}
+.note{color:#3b3028;font-weight:500;font-size:13px;line-height:1.6;background:#F3E6D2;border-left:3px solid var(--accent);border-radius:10px;padding:10px 13px;margin:10px 0}
+.money{font-weight:900;color:var(--accent)}
+.star{color:var(--warn)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px;font-weight:600}
+.row:last-child{border-bottom:0}
+.seg{display:inline-flex;background:#EAE0CF;border-radius:10px;padding:3px;gap:2px}
+.seg button{padding:6px 11px;font-size:13px;background:transparent;border-radius:8px;font-weight:600;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.hist{font-size:13px;padding:8px 0;border-bottom:1px solid var(--line);font-weight:500;line-height:1.5}
+.goal{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:600;line-height:1.5;margin:8px 0}
+
+/* 가로 화면 */
+#main{flex:1;min-height:0;display:flex;flex-direction:column}
+#left{flex:1;min-height:0;display:flex;flex-direction:column}
+#right{flex:0 0 auto}
+@media (orientation: landscape) and (max-height: 620px){
+  body{padding-top:0}
+  #app{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  #main{flex-direction:row;gap:8px;padding:0 8px 8px}
+  #left{flex:1;min-width:0;display:flex;flex-direction:column}
+  #right{flex:0 0 42%;display:flex;flex-direction:column;min-height:0}
+  #stall{margin:0;border-radius:16px;flex:1}
+  #queueWrap{padding:0 0 6px}
+  #queue{min-height:0}
+  #bottom{margin:0;border-radius:16px;flex:1;display:flex;flex-direction:column;padding:8px 10px}
+  #tray{flex:1;align-content:flex-start}
+  #fills{flex-wrap:wrap;overflow:visible}
+  #grill{margin:52px 8px 6px}
+  #stall[data-cols="2"] #grill{grid-template-columns:repeat(2,minmax(0,96px))}
+  #stall[data-cols="3"] #grill{grid-template-columns:repeat(3,minmax(0,86px))}
+  #stall[data-cols="4"] #grill{grid-template-columns:repeat(4,minmax(0,78px))}
+  #stall[data-cols="4"][data-rows="3"] #grill{grid-template-columns:repeat(6,minmax(0,70px))}
+  .modal{align-items:center} .sheet{border-radius:20px;max-height:94dvh}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div class="day" id="dayLabel">1일차</div>
+    <div class="pill time" id="timeLabel">⏱ 1:40</div>
+    <div class="spacer"></div>
+    <div class="pill money" id="moneyLabel">💰 0원</div>
+    <button class="icon" id="btnPause" title="일시정지">⏸</button>
+    <button class="icon" id="btnHelp" title="도움말">?</button>
+    <button class="icon" id="btnMenu" title="메뉴">☰</button>
+  </div>
+  <div id="main">
+    <div id="left">
+      <div id="queueWrap"><div id="queueLabel">손님 줄 · 톡 눌러 팔기</div><div id="queue"></div></div>
+      <div id="stall" data-cols="2"><div id="stallSign">🐟 다솜네 붕어빵</div><div id="grill"></div></div>
+    </div>
+    <div id="right">
+      <div id="bottom">
+        <div id="trayLabel"><span>진열대</span><span id="trayCap"></span></div>
+        <div id="tray"></div>
+        <div id="fillLabel" style="margin-top:8px"><span>속 고르기 · 빈 틀을 누르면 이 속으로 구워요</span></div>
+        <div id="fills"></div>
+      </div>
+    </div>
+  </div>
+  <div id="toast"></div>
+</div>
+
+<!-- 시작/하루 시작 -->
+<div class="modal" id="mStart"><div class="sheet">
+  <h2 id="startTitle">🐟 붕어빵 타이쿤</h2>
+  <div id="startBody"></div>
+  <div class="btns"><button class="btn-accent" id="btnStartDay">영업 시작</button></div>
+</div></div>
+
+<!-- 하루 결과 -->
+<div class="modal" id="mResult"><div class="sheet">
+  <h2 id="resultTitle">영업 끝</h2>
+  <div id="resultBody"></div>
+  <div class="btns"><button class="btn-accent" id="btnToShop">장보러 가기</button></div>
+</div></div>
+
+<!-- 상점 -->
+<div class="modal" id="mShop"><div class="sheet">
+  <h2>🛒 장보기 <span class="money" id="shopMoney" style="float:right;font-size:16px"></span></h2>
+  <div id="shopBody"></div>
+  <div class="btns"><button class="btn-accent" id="btnNextDay">다음 날 영업 시작</button></div>
+</div></div>
+
+<!-- 일시정지/메뉴 -->
+<div class="modal" id="mMenu"><div class="sheet">
+  <h2 id="menuTitle">잠깐 쉬는 중</h2>
+  <div id="menuBody"></div>
+  <div class="btns"><button class="btn-accent" id="btnResume">계속하기</button></div>
+  <div class="btns" style="margin-top:8px"><button id="btnStats">기록 보기</button><button id="btnSettings">설정</button></div>
+</div></div>
+
+<!-- 기록 -->
+<div class="modal" id="mStats"><div class="sheet">
+  <h2>📊 기록</h2>
+  <div id="statsBody"></div>
+  <div class="btns"><button class="btn-danger" id="btnResetAll">처음부터 다시</button><button id="btnCloseStats">닫기</button></div>
+</div></div>
+
+<!-- 설정 -->
+<div class="modal" id="mSettings"><div class="sheet">
+  <h2>설정</h2>
+  <div class="row"><span>가게 이름</span><input type="text" id="setName" maxlength="10" style="font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;width:140px;text-align:right;background:#fff"></div>
+  <div class="row"><span>하루 길이</span><div class="seg" id="setLen"><button data-v="80">짧게</button><button data-v="100">보통</button><button data-v="130">길게</button></div></div>
+  <div class="row"><span>눈 내리기</span><div class="seg" id="setSnow"><button data-v="1">켜기</button><button data-v="0">끄기</button></div></div>
+  <p class="note">하루 길이는 다음 날부터 적용돼요. 짧으면 손님도 그만큼 적게 와요.</p>
+  <div class="btns"><button class="btn-accent" id="btnCloseSettings">닫기</button></div>
+</div></div>
+
+<!-- 도움말 -->
+<div class="modal" id="mHelp"><div class="sheet">
+  <h2>어떻게 하나요</h2>
+  <h3>굽기</h3>
+  <ul>
+    <li>아래에서 <b>속</b>을 고르고, 빈 틀을 <b>톡</b> 누르면 반죽을 부어요.</li>
+    <li>노란 막대가 다 차고 <b>"뒤집기!"</b>가 뜨면 톡 눌러 뒤집어요. 뜨자마자 바로 뒤집으면 <b>✨완벽</b> 보너스.</li>
+    <li>주황 막대가 다 차고 <b>"완성!"</b>이 뜨면 톡 눌러 진열대에 올려요.</li>
+    <li>뒤집기나 꺼내기를 너무 오래 미루면 <b>타요</b>. 탄 건 톡 눌러 버려요.</li>
+  </ul>
+  <h3>팔기</h3>
+  <ul>
+    <li>손님 머리 위 말풍선이 주문이에요. 진열대에 주문한 붕어빵이 다 있으면 손님 카드가 <b>초록</b>으로 바뀌고, 톡 누르면 팔려요.</li>
+    <li>손님 밑의 막대는 인내심. 다 닳으면 화내고 가버려요.</li>
+    <li>영업이 끝나면 남은 붕어빵은 반값에 떨이로 팔려요.</li>
+  </ul>
+  <h3>키우기</h3>
+  <ul>
+    <li>하루가 끝나면 장을 봐요. <b>틀</b>을 늘리면 한 번에 더 많이 굽고, <b>새 속</b>을 사면 손님이 그 메뉴도 주문해요(값이 더 비싸요).</li>
+    <li>가스불(빨리 굽기), 난로(손님 인내심), 의자(줄 길이), 간판(손님 수), 진열대(보관 수)도 올릴 수 있어요.</li>
+    <li>날이 갈수록 손님이 많아지고 주문도 커져요.</li>
+  </ul>
+  <div class="btns"><button class="btn-accent" id="btnCloseHelp">닫기</button></div>
+</div></div>
+
+<script>
+/* ---------- 데이터 ---------- */
+const TYPES=[
+  {k:'pat',name:'팥',em:'🫘',price:1000,ta:6,tb:5,cost:0,desc:'기본 중의 기본'},
+  {k:'cream',name:'슈크림',em:'🍮',price:1200,ta:6,tb:5,cost:15000,desc:'아이들이 좋아해요'},
+  {k:'goguma',name:'고구마',em:'🍠',price:1300,ta:7,tb:5,cost:28000,desc:'겨울엔 역시 고구마'},
+  {k:'pizza',name:'피자',em:'🍕',price:1500,ta:7,tb:6,cost:45000,desc:'짭짤한 간식'},
+  {k:'choco',name:'초코',em:'🍫',price:1500,ta:6,tb:5,cost:60000,desc:'달달한 인기 메뉴'},
+  {k:'cheese',name:'치즈',em:'🧀',price:1600,ta:8,tb:6,cost:80000,desc:'늘어나는 치즈'},
+  {k:'matcha',name:'녹차',em:'🍵',price:1700,ta:7,tb:6,cost:100000,desc:'어른 입맛'},
+  {k:'berry',name:'딸기',em:'🍓',price:1800,ta:6,tb:5,cost:130000,desc:'상큼한 봄 맛'},
+  {k:'gold',name:'황금',em:'👑',price:3000,ta:9,tb:8,cost:220000,desc:'비싸지만 오래 걸려요'},
+];
+const TYPE=Object.fromEntries(TYPES.map(t=>[t.k,t]));
+const SKINS=['#FFE0C2','#F6CBA3','#E3B088','#C98E66'];
+const HAIRS=['#2B1B12','#5A3A22','#A86B3C','#E0B35A','#8C8C8C','#D1483F'];
+const WOOLS=['#E8743C','#3E9B6B','#4A74D9','#D94A7A','#E9B437','#7D5BC4','#2EB8B8'];
+const STYLES=['short','long','bun','beanie','cap','bob'];
+function makeAvatar(){ return {skin:SKINS[Math.floor(Math.random()*SKINS.length)],hair:HAIRS[Math.floor(Math.random()*HAIRS.length)],wool:WOOLS[Math.floor(Math.random()*WOOLS.length)],coat:WOOLS[Math.floor(Math.random()*WOOLS.length)],style:STYLES[Math.floor(Math.random()*STYLES.length)],glasses:Math.random()<0.18}; }
+function avatarSVG(a,angry){
+  const h=a.hair, w=a.wool;
+  let hair='';
+  if(a.style==='short') hair=`<path d="M14 25 Q13 7 30 7 Q47 7 46 25 Q41 15 30 16 Q19 15 14 25Z" fill="${h}"/>`;
+  else if(a.style==='long') hair=`<path d="M13 26 Q12 6 30 6 Q48 6 47 26 L47 44 L41 44 L41 26 Q36 16 30 16 Q24 16 19 26 L19 44 L13 44Z" fill="${h}"/>`;
+  else if(a.style==='bob') hair=`<path d="M13 26 Q12 6 30 6 Q48 6 47 26 L47 36 Q42 38 41 32 L41 26 Q36 16 30 16 Q24 16 19 26 L19 32 Q18 38 13 36Z" fill="${h}"/>`;
+  else if(a.style==='bun') hair=`<path d="M14 25 Q13 7 30 7 Q47 7 46 25 Q41 15 30 16 Q19 15 14 25Z" fill="${h}"/><circle cx="30" cy="6" r="5.5" fill="${h}"/>`;
+  else if(a.style==='beanie') hair=`<path d="M14 27 Q14 5 30 5 Q46 5 46 27 Z" fill="${w}"/><rect x="12" y="21" width="36" height="7" rx="3" fill="${w}" stroke="rgba(0,0,0,.12)"/><circle cx="30" cy="5" r="4" fill="#fff" opacity=".9"/>`;
+  else if(a.style==='cap') hair=`<path d="M14 26 Q14 7 30 7 Q46 7 46 26 Z" fill="${w}"/><path d="M12 26 Q30 20 50 26 L50 29 Q30 24 12 29Z" fill="${w}" stroke="rgba(0,0,0,.15)"/>`;
+  const eyes = angry ? `<path d="M23 25 L29 28" stroke="#2B1B12" stroke-width="2" stroke-linecap="round"/><path d="M37 25 L31 28" stroke="#2B1B12" stroke-width="2" stroke-linecap="round"/><circle cx="26" cy="30" r="1.8" fill="#2B1B12"/><circle cx="34" cy="30" r="1.8" fill="#2B1B12"/>`
+                     : `<circle cx="26" cy="29" r="2" fill="#2B1B12"/><circle cx="34" cy="29" r="2" fill="#2B1B12"/><circle cx="26.7" cy="28.3" r=".7" fill="#fff"/><circle cx="34.7" cy="28.3" r=".7" fill="#fff"/>`;
+  const mouth = angry ? `<path d="M26 37 Q30 33 34 37" fill="none" stroke="#2B1B12" stroke-width="1.8" stroke-linecap="round"/>` : `<path d="M26.5 34 Q30 38 33.5 34" fill="none" stroke="#2B1B12" stroke-width="1.8" stroke-linecap="round"/>`;
+  const glasses = a.glasses ? `<circle cx="26" cy="29" r="4.5" fill="none" stroke="#2B1B12" stroke-width="1.3"/><circle cx="34" cy="29" r="4.5" fill="none" stroke="#2B1B12" stroke-width="1.3"/><path d="M30.5 29 L29.5 29" stroke="#2B1B12" stroke-width="1.3"/>` : '';
+  return `<svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" width="46" height="46">
+    <path d="M10 60 L10 50 Q10 42 20 42 L40 42 Q50 42 50 50 L50 60 Z" fill="${a.coat}"/>
+    <circle cx="30" cy="27" r="16" fill="${a.skin}"/>
+    ${hair}
+    <circle cx="21" cy="33" r="2.6" fill="#F28B8B" opacity=".55"/><circle cx="39" cy="33" r="2.6" fill="#F28B8B" opacity=".55"/>
+    ${eyes}${mouth}${glasses}
+    <rect x="15" y="39" width="30" height="8" rx="4" fill="${w}"/><rect x="33" y="43" width="7" height="12" rx="3" fill="${w}"/>
+  </svg>`;
+}
+const UPG={
+  mold:{name:'붕어빵 틀 추가',em:'🐟',max:12,base:8000,mul:1.6,start:2,desc:n=>`틀 ${n}개 → ${n+1}개. 한 번에 더 많이 구워요`},
+  fire:{name:'센 가스불',em:'🔥',max:5,base:10000,mul:1.8,start:0,desc:n=>`굽는 시간 ${8*n}% → ${8*(n+1)}% 단축`},
+  heater:{name:'난로',em:'🪵',max:5,base:9000,mul:1.8,start:0,desc:n=>`손님 인내심 +${4*(n+1)}초 (지금 +${4*n}초)`},
+  chair:{name:'간이 의자',em:'🪑',max:4,base:12000,mul:1.8,start:0,desc:n=>`줄 설 수 있는 손님 ${3+n}명 → ${4+n}명`},
+  sign:{name:'반짝이는 간판',em:'✨',max:5,base:15000,mul:1.8,start:0,desc:n=>`손님이 더 자주 와요 (단계 ${n} → ${n+1})`},
+  tray:{name:'큰 진열대',em:'🧺',max:4,base:7000,mul:1.7,start:0,desc:n=>`보관 ${8+4*n}개 → ${12+4*n}개`},
+};
+const LS_S='bung_save', LS_P='bung_pref';
+let S=null; // 저장 상태
+let P={name:'다솜네 붕어빵',len:100,snow:1};
+try{Object.assign(P,JSON.parse(localStorage.getItem(LS_P)||'{}'));}catch(e){}
+function defaultSave(){ return {money:0,day:1,up:{mold:2,fire:0,heater:0,chair:0,sign:0,tray:0},unlocked:['pat'],rep:50,stats:{days:0,sold:0,earned:0,best:0,burnt:0,lost:0,perfect:0,served:0},hist:[]}; }
+try{ S=JSON.parse(localStorage.getItem(LS_S)||'null'); }catch(e){}
+if(!S||!S.up) S=defaultSave();
+function save(){ try{localStorage.setItem(LS_S,JSON.stringify(S));}catch(e){} }
+function savePref(){ try{localStorage.setItem(LS_P,JSON.stringify(P));}catch(e){} }
+const won=n=>n.toLocaleString('ko-KR')+'원';
+const upCost=k=>Math.round(UPG[k].base*Math.pow(UPG[k].mul,S.up[k]-UPG[k].start)/100)*100;
+const trayCap=()=>8+4*S.up.tray;
+const queueMax=()=>3+S.up.chair;
+const patienceBase=()=>22+4*S.up.heater;
+const fireMul=()=>1-0.08*S.up.fire;
+
+/* ---------- 하루(영업) 상태 ---------- */
+let D=null; // {time, molds, queue, stock, ...}
+let running=false, paused=false, lastT=0, raf=null, selFill='pat', custSeq=0;
+const GRACE_FLIP=4, GRACE_DONE=9, PERFECT=1.4;
+
+function startDay(){
+  const n=S.up.mold;
+  D={time:P.len,total:P.len,molds:[],queue:[],stock:{},sales:0,tips:0,served:0,lost:0,burnt:0,perfect:0,baked:0,nextSpawn:1.5,spawned:0,ended:false};
+  for(let i=0;i<n;i++) D.molds.push({state:'empty',type:null,t:0,perfect:false});
+  if(!S.unlocked.includes(selFill)) selFill=S.unlocked[0];
+  buildGrill(); renderFills(); renderTray(); renderQueue(); renderTop();
+  running=true; paused=false; lastT=performance.now(); if(raf) cancelAnimationFrame(raf); raf=requestAnimationFrame(tick);
+  toast(`${S.day}일차 영업 시작! 빈 틀을 눌러 반죽을 부어요`);
+}
+function spawnInterval(){
+  const repF=1.25-0.5*(S.rep/100); // 평판 높을수록 자주
+  return Math.max(2.6,(8.5-Math.min(S.day,15)*0.35-S.up.sign*0.55)*repF);
+}
+function makeCustomer(){
+  const day=S.day; const r=Math.random();
+  let items = r<Math.max(.35,.7-day*.03)?1 : r<Math.max(.75,.95-day*.02)?2 : 3;
+  const order={}; const pool=S.unlocked;
+  for(let i=0;i<items;i++){ const k=pool[Math.floor(Math.random()*pool.length)]; order[k]=(order[k]||0)+1; }
+  const pat=patienceBase()+Math.random()*6;
+  return {id:++custSeq,av:makeAvatar(),order,pat,max:pat,angryShown:false};
+}
+function tick(now){
+  if(!running) return;
+  raf=requestAnimationFrame(tick);
+  if(paused||document.hidden){ lastT=now; return; }
+  let dt=(now-lastT)/1000; lastT=now; if(dt>0.25) dt=0.25;
+  D.time-=dt;
+  // 틀
+  D.molds.forEach((m,i)=>{
+    if(m.state==='empty'||m.state==='burnt') return;
+    m.t+=dt; const ty=TYPE[m.type];
+    if(m.state==='cookA'){ if(m.t>=ty.ta*fireMul()){m.state='flip';m.t=0;updateMold(i);} }
+    else if(m.state==='flip'){ if(m.t>=GRACE_FLIP){burn(i);} }
+    else if(m.state==='cookB'){ if(m.t>=ty.tb*fireMul()){m.state='done';m.t=0;updateMold(i);} }
+    else if(m.state==='done'){ if(m.t>=GRACE_DONE){burn(i);} }
+    updateMoldBar(i);
+  });
+  // 손님
+  D.nextSpawn-=dt;
+  if(D.nextSpawn<=0 && D.queue.length<queueMax() && D.time>6){ D.queue.push(makeCustomer()); D.spawned++; D.nextSpawn=spawnInterval()*(0.75+Math.random()*0.5); renderQueue(); }
+  let changed=false;
+  for(const c of D.queue){ c.pat-=dt; }
+  const leaving=D.queue.filter(c=>c.pat<=0);
+  if(leaving.length){ D.queue=D.queue.filter(c=>c.pat>0); D.lost+=leaving.length; S.rep=Math.max(0,S.rep-4*leaving.length); changed=true; toast('손님이 기다리다 가버렸어요 😠','err'); }
+  if(changed) renderQueue(); else updatePatience();
+  renderTop();
+  if(D.time<=0) endDay();
+}
+function burn(i){ const m=D.molds[i]; m.state='burnt'; m.t=0; D.burnt++; S.stats.burnt++; updateMold(i); popText(i,'탔어요 💨'); }
+
+function onMold(i){
+  if(!running||paused) return;
+  const m=D.molds[i];
+  if(m.state==='empty'){
+    m.state='cookA'; m.type=selFill; m.t=0; m.perfect=false; updateMold(i);
+  } else if(m.state==='flip'){
+    m.perfect=m.t<=PERFECT; m.state='cookB'; m.t=0; updateMold(i); if(m.perfect) popText(i,'✨ 완벽!');
+  } else if(m.state==='done'){
+    const total=Object.values(D.stock).reduce((s,n)=>s+n,0);
+    if(total>=trayCap()) return toast('진열대가 꽉 찼어요. 먼저 팔아요!','err');
+    D.stock[m.type]=(D.stock[m.type]||0)+1; D.baked++;
+    if(m.perfect){ D.tips+=300; S.money+=300; D.perfect++; S.stats.perfect++; popText(i,'완벽 보너스 +300'); }
+    m.state='empty'; m.type=null; m.t=0; updateMold(i); renderTray(); renderQueue(); renderTop();
+  } else if(m.state==='burnt'){
+    m.state='empty'; m.type=null; m.t=0; updateMold(i);
+  } else if(m.state==='cookA'||m.state==='cookB'){
+    popText(i,'굽는 중…');
+  }
+}
+function canServe(c){ return Object.entries(c.order).every(([k,n])=>(D.stock[k]||0)>=n); }
+function onCustomer(id){
+  if(!running||paused) return;
+  const c=D.queue.find(x=>x.id===id); if(!c) return;
+  if(!canServe(c)){ const el=document.querySelector(`.cust[data-id="${id}"]`); if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');} return toast('주문한 붕어빵이 아직 진열대에 없어요'); }
+  let sum=0; for(const [k,n] of Object.entries(c.order)){ D.stock[k]-=n; if(D.stock[k]<=0) delete D.stock[k]; sum+=TYPE[k].price*n; }
+  let tip=0; if(c.pat/c.max>0.6) tip=Math.round(sum*0.2/100)*100;
+  D.sales+=sum; D.tips+=tip; S.money+=sum+tip; D.served++; S.stats.served++; S.stats.sold+=Object.values(c.order).reduce((s,n)=>s+n,0);
+  S.rep=Math.min(100,S.rep+2);
+  D.queue=D.queue.filter(x=>x.id!==id);
+  renderQueue(); renderTray(); renderTop();
+  toast(tip?`+${won(sum)} · 빨리 줘서 팁 +${won(tip)} 😊`:`+${won(sum)}`);
+}
+function endDay(){
+  running=false; if(raf){cancelAnimationFrame(raf);raf=null;}
+  // 떨이
+  let left=0, leftMoney=0; for(const [k,n] of Object.entries(D.stock)){ left+=n; leftMoney+=Math.round(TYPE[k].price*n/2/100)*100; }
+  S.money+=leftMoney; D.sales+=leftMoney;
+  const lostQueue=D.queue.length; D.queue=[];
+  const total=D.sales+D.tips;
+  S.stats.days++; S.stats.earned+=total; if(total>S.stats.best) S.stats.best=total; S.stats.lost+=D.lost;
+  S.hist.unshift({day:S.day,total,served:D.served,lost:D.lost,burnt:D.burnt}); if(S.hist.length>30) S.hist.length=30;
+  save();
+  const body=document.getElementById('resultBody');
+  const stars=S.rep>=80?'★★★★★':S.rep>=60?'★★★★☆':S.rep>=40?'★★★☆☆':S.rep>=20?'★★☆☆☆':'★☆☆☆☆';
+  body.innerHTML=`<div class="big">${won(total)}</div><div class="sub">${S.day}일차 매출 · 평판 <span class="star">${stars}</span></div>
+    <div class="kv"><span>판매</span><b>${won(D.sales-leftMoney)} (손님 ${D.served}명)</b></div>
+    <div class="kv"><span>팁 + 완벽 보너스</span><b>${won(D.tips)}</b></div>
+    <div class="kv"><span>떨이 (남은 ${left}개 반값)</span><b>${won(leftMoney)}</b></div>
+    <div class="kv"><span>구운 붕어빵</span><b>${D.baked}개 (완벽 ${D.perfect}개)</b></div>
+    <div class="kv"><span>탄 붕어빵</span><b>${D.burnt}개</b></div>
+    <div class="kv"><span>놓친 손님</span><b>${D.lost+lostQueue}명</b></div>
+    <div class="kv"><span>지갑</span><b class="money">${won(S.money)}</b></div>`;
+  document.getElementById('resultTitle').textContent=D.served>=10?'🎉 오늘도 완판 분위기!':D.lost>=5?'😅 손님을 많이 놓쳤어요':'영업 끝';
+  document.getElementById('mResult').classList.add('show');
+  renderQueue(); renderTray(); renderTop();
+}
+
+/* ---------- 렌더 ---------- */
+function renderTop(){
+  document.getElementById('dayLabel').textContent=`${S.day}일차`;
+  const t=D?Math.max(0,Math.ceil(D.time)):P.len; const el=document.getElementById('timeLabel');
+  el.textContent='⏱ '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); el.classList.toggle('hot',running&&t<=15);
+  document.getElementById('moneyLabel').textContent='💰 '+won(S.money);
+  document.getElementById('stallSign').textContent='🐟 '+P.name;
+}
+const colsFor=n=>n<=2?2:n===3?3:n===4?2:n<=9?3:4;
+const FISH='<svg viewBox="0 0 140 92" xmlns="http://www.w3.org/2000/svg">'+
+'<defs><radialGradient id="bhl" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>'+
+'<path class="fish" d="M6 46 C6 31 20 17 46 15 C53 14 57 6 65 7 C71 8 73 13 78 15 C92 17 104 25 112 35 C117 31 123 27 131 23 C127 31 126 39 126 46 C126 53 127 61 131 69 C123 65 117 61 112 57 C104 67 92 75 78 77 C73 79 71 84 65 85 C57 86 53 78 46 77 C20 75 6 61 6 46 Z"/>'+
+'<path class="feat glow" d="M6 46 C6 31 20 17 46 15 C53 14 57 6 65 7 C71 8 73 13 78 15 C92 17 104 25 112 35 C117 31 123 27 131 23 C127 31 126 39 126 46 C126 53 127 61 131 69 C123 65 117 61 112 57 C104 67 92 75 78 77 C73 79 71 84 65 85 C57 86 53 78 46 77 C20 75 6 61 6 46 Z" fill="url(#bhl)"/>'+
+'<path class="feat rim" d="M6 46 C6 31 20 17 46 15 C53 14 57 6 65 7 C71 8 73 13 78 15 C92 17 104 25 112 35 C117 31 123 27 131 23 C127 31 126 39 126 46 C126 53 127 61 131 69 C123 65 117 61 112 57 C104 67 92 75 78 77 C73 79 71 84 65 85 C57 86 53 78 46 77 C20 75 6 61 6 46 Z"/>'+
+'<g class="feat line">'+
+'<path d="M6 46 Q13 45 19 43"/>'+
+'<path d="M30 24 Q41 46 30 68"/>'+
+'<circle cx="22" cy="37" r="2.6" fill="rgba(0,0,0,.14)" stroke="none"/>'+
+'<path d="M46 25 Q55 46 46 67"/><path d="M60 23 Q69 46 60 69"/><path d="M74 24 Q83 46 74 68"/><path d="M88 27 Q96 46 88 65"/>'+
+'<path d="M53 31 Q58 46 53 61"/><path d="M67 30 Q72 46 67 62"/><path d="M81 31 Q86 46 81 61"/>'+
+'<path d="M52 14 L57 8"/><path d="M58 13 L63 7.5"/><path d="M64 13.5 L69 9"/>'+
+'<path d="M52 78 L57 84"/><path d="M58 79 L63 84.5"/><path d="M64 78.5 L69 83"/>'+
+'<path d="M114 38 L125 31"/><path d="M116 46 L126 46"/><path d="M114 54 L125 61"/>'+
+'</g></svg>';
+function buildGrill(){
+  const g=document.getElementById('grill'); g.innerHTML='';
+  const n=D.molds.length; const cols=colsFor(n); const stall=document.getElementById('stall'); stall.dataset.cols=cols; stall.dataset.rows=Math.ceil(n/cols);
+  D.molds.forEach((m,i)=>{ const d=document.createElement('div'); d.className='mold empty'; d.dataset.i=i; d.innerHTML=FISH+'<div class="fill"></div><div class="tag"></div><div class="bar"><i></i></div>'; d.addEventListener('click',()=>onMold(i)); g.appendChild(d); updateMold(i); });
+}
+function updateMold(i){
+  const m=D.molds[i]; const d=document.querySelector(`.mold[data-i="${i}"]`); if(!d) return;
+  d.className='mold '+m.state;
+  d.querySelector('.fill').textContent=m.type&&m.state!=='empty'&&m.state!=='burnt'?TYPE[m.type].em:'';
+  const tag={empty:'빈 틀',cookA:'굽는 중',flip:'뒤집기!',cookB:'굽는 중',done:'완성!',burnt:'탔어요'}[m.state];
+  d.querySelector('.tag').textContent=tag;
+  const st=d.querySelector('.steam'); if(m.state==='cookB'||m.state==='done'){ if(!st){const s=document.createElement('div');s.className='steam';s.textContent='♨';d.appendChild(s);} } else if(st) st.remove();
+  updateMoldBar(i);
+}
+function updateMoldBar(i){
+  const m=D.molds[i]; const bar=document.querySelector(`.mold[data-i="${i}"] .bar i`); if(!bar) return;
+  let p=0; const ty=m.type?TYPE[m.type]:null;
+  if(m.state==='cookA') p=m.t/(ty.ta*fireMul());
+  else if(m.state==='cookB') p=m.t/(ty.tb*fireMul());
+  else if(m.state==='flip') p=1-m.t/GRACE_FLIP;
+  else if(m.state==='done') p=1-m.t/GRACE_DONE;
+  bar.style.width=Math.max(0,Math.min(1,p))*100+'%';
+  if(m.state==='flip'||m.state==='done') bar.style.background= p<0.35?'var(--danger)':'var(--good)'; else bar.style.background='';
+}
+function popText(i,txt){ const d=document.querySelector(`.mold[data-i="${i}"]`); if(!d) return; const p=document.createElement('div'); p.className='pop'; p.textContent=txt; d.appendChild(p); setTimeout(()=>p.remove(),900); }
+function renderQueue(){
+  const q=document.getElementById('queue'); q.innerHTML='';
+  if(!D||!D.queue.length){ const e=document.createElement('div'); e.className='empty'; e.textContent=running?'손님을 기다리는 중…':'영업 준비 중'; q.appendChild(e); return; }
+  for(const c of D.queue){
+    const d=document.createElement('div'); d.className='cust'+(canServe(c)?' ready':'')+(c.pat/c.max<0.3?' angry':''); d.dataset.id=c.id;
+    const order=Object.entries(c.order).map(([k,n])=>`<span>${TYPE[k].em}${n>1?'×'+n:''}</span>`).join('');
+    const pr=Math.max(0,c.pat/c.max); const cls=pr<0.3?'low':pr<0.6?'mid':'';
+    d.innerHTML=`<div class="order">${order}</div><div class="face">${avatarSVG(c.av,c.pat/c.max<0.3)}</div><div class="pat"><i class="${cls}" style="width:${pr*100}%"></i></div>`;
+    d.addEventListener('click',()=>onCustomer(c.id)); q.appendChild(d);
+  }
+}
+function updatePatience(){
+  if(!D) return;
+  for(const c of D.queue){ const d=document.querySelector(`.cust[data-id="${c.id}"]`); if(!d) continue; const pr=Math.max(0,c.pat/c.max); const i=d.querySelector('.pat i'); i.style.width=pr*100+'%'; i.className=pr<0.3?'low':pr<0.6?'mid':''; const angry=pr<0.3; if(angry!==d.classList.contains('angry')){ d.classList.toggle('angry',angry); d.querySelector('.face').innerHTML=avatarSVG(c.av,angry); } }
+}
+function renderTray(){
+  const t=document.getElementById('tray'); t.innerHTML='';
+  const ents=D?Object.entries(D.stock):[]; const total=ents.reduce((s,[k,n])=>s+n,0);
+  document.getElementById('trayCap').textContent=`${total} / ${trayCap()}개`;
+  if(!ents.length){ const e=document.createElement('div'); e.className='none'; e.textContent='아직 구운 붕어빵이 없어요'; t.appendChild(e); return; }
+  for(const [k,n] of ents){ const d=document.createElement('div'); d.className='stock'; d.innerHTML=`${TYPE[k].em} ${TYPE[k].name}<span class="n">${n}</span>`; t.appendChild(d); }
+}
+function renderFills(){
+  const f=document.getElementById('fills'); f.innerHTML='';
+  for(const k of S.unlocked){ const ty=TYPE[k]; const d=document.createElement('div'); d.className='fillchip'+(selFill===k?' on':''); d.innerHTML=`<div class="em">${ty.em}</div><div class="nm">${ty.name}</div><div class="pr">${won(ty.price)}</div>`; d.addEventListener('click',()=>{selFill=k;renderFills();}); f.appendChild(d); }
+}
+let toastT=null;
+function toast(msg,kind){ const el=document.getElementById('toast'); el.textContent=msg; el.className='show'+(kind==='err'?' err':''); clearTimeout(toastT); toastT=setTimeout(()=>el.className='',kind==='err'?2600:1800); }
+
+/* ---------- 상점 ---------- */
+function renderShop(){
+  document.getElementById('shopMoney').textContent=won(S.money);
+  let html='<h3>새 메뉴</h3>';
+  const nextTypes=TYPES.filter(t=>!S.unlocked.includes(t.k));
+  if(!nextTypes.length) html+='<p>모든 메뉴를 다 열었어요! 🎉</p>';
+  nextTypes.slice(0,2).forEach((t,idx)=>{
+    const can=S.money>=t.cost && idx===0;
+    html+=`<div class="item"><div class="em">${t.em}</div><div class="tx"><div class="t">${t.name} 붕어빵 <span style="color:var(--muted);font-weight:600;font-size:12px">· 개당 ${won(t.price)}</span></div><div class="d">${t.desc} · 굽기 ${t.ta}+${t.tb}초${idx>0?' · 앞 메뉴를 먼저 열어야 해요':''}</div></div><button class="${can?'buy':''}" data-type="${t.k}" ${can?'':'disabled'}>${won(t.cost)}</button></div>`;
+  });
+  html+='<h3>가게 키우기</h3>';
+  for(const [k,u] of Object.entries(UPG)){
+    const lv=S.up[k]; const maxed=lv>=u.max; const cost=maxed?0:upCost(k); const can=!maxed&&S.money>=cost;
+    const lvTxt=k==='mold'?`${lv}개`:`${lv}/${u.max}`;
+    html+=`<div class="item"><div class="em">${u.em}</div><div class="tx"><div class="t">${u.name} <span style="color:var(--muted);font-weight:600;font-size:12px">· ${lvTxt}</span></div><div class="d">${maxed?'최대까지 올렸어요':u.desc(lv)}</div></div><button class="${maxed?'max':can?'buy':''}" data-up="${k}" ${can?'':'disabled'}>${maxed?'최대':won(cost)}</button></div>`;
+  }
+  const body=document.getElementById('shopBody'); body.innerHTML=html;
+  body.querySelectorAll('button[data-type]').forEach(b=>b.addEventListener('click',()=>{ const t=TYPE[b.dataset.type]; if(S.money<t.cost) return; S.money-=t.cost; S.unlocked.push(t.k); save(); renderShop(); toast(`${t.em} ${t.name} 붕어빵 메뉴 추가!`); }));
+  body.querySelectorAll('button[data-up]').forEach(b=>b.addEventListener('click',()=>{ const k=b.dataset.up; const cost=upCost(k); if(S.money<cost) return; S.money-=cost; S.up[k]++; save(); renderShop(); toast(`${UPG[k].em} ${UPG[k].name} 구매!`); }));
+}
+function renderStart(){
+  const t=document.getElementById('startTitle'), b=document.getElementById('startBody');
+  if(S.day===1&&S.stats.days===0){
+    t.textContent='🐟 붕어빵 타이쿤';
+    b.innerHTML=`<p>겨울밤 포장마차에서 붕어빵을 구워 팔아요. 틀을 눌러 반죽을 붓고, 때맞춰 뒤집고, 손님에게 팔아요.</p><div class="goal">🎯 첫날 목표: 손님을 놓치지 않고 틀 하나 살 돈(${won(upCost('mold'))}) 모으기</div><p class="note">처음엔 틀 2개와 팥 붕어빵뿐이에요. 돈을 모아 틀을 늘리고 새 메뉴를 열어 보세요. 자세한 방법은 위쪽 <b>?</b> 버튼.</p>`;
+  } else {
+    t.textContent=`${S.day}일차 영업 준비`;
+    const nxt=TYPES.find(x=>!S.unlocked.includes(x.k));
+    b.innerHTML=`<div class="kv"><span>지갑</span><b class="money">${won(S.money)}</b></div><div class="kv"><span>틀</span><b>${S.up.mold}개</b></div><div class="kv"><span>메뉴</span><b>${S.unlocked.map(k=>TYPE[k].em).join(' ')}</b></div><div class="kv"><span>평판</span><b class="star">${'★'.repeat(Math.max(1,Math.round(S.rep/20)))}</b></div>${nxt?`<div class="goal">🎯 다음 메뉴 ${nxt.em} ${nxt.name}: ${won(nxt.cost)}</div>`:''}`;
+  }
+}
+function renderStats(){
+  const st=S.stats;
+  let html=`<div class="kv"><span>영업 일수</span><b>${st.days}일</b></div><div class="kv"><span>누적 매출</span><b>${won(st.earned)}</b></div><div class="kv"><span>최고 하루 매출</span><b>${won(st.best)}</b></div><div class="kv"><span>판 붕어빵</span><b>${st.sold}개</b></div><div class="kv"><span>손님</span><b>${st.served}명 (놓침 ${st.lost}명)</b></div><div class="kv"><span>완벽 뒤집기</span><b>${st.perfect}번</b></div><div class="kv"><span>태운 붕어빵</span><b>${st.burnt}개</b></div>`;
+  if(S.hist.length){ html+='<h3>최근 영업</h3>'; for(const h of S.hist) html+=`<div class="hist"><b>${h.day}일차</b> ${won(h.total)} · 손님 ${h.served}명 · 놓침 ${h.lost} · 탐 ${h.burnt}</div>`; }
+  document.getElementById('statsBody').innerHTML=html;
+}
+function renderSettings(){
+  document.getElementById('setName').value=P.name;
+  document.querySelectorAll('#setLen button').forEach(b=>b.classList.toggle('on',+b.dataset.v===P.len));
+  document.querySelectorAll('#setSnow button').forEach(b=>b.classList.toggle('on',+b.dataset.v===P.snow));
+}
+function makeSnow(){
+  document.querySelectorAll('.snow').forEach(e=>e.remove()); if(!P.snow) return;
+  const app=document.getElementById('app');
+  for(let i=0;i<22;i++){ const s=document.createElement('div'); s.className='snow'; s.textContent='❄'; s.style.left=Math.random()*100+'%'; s.style.animationDuration=(7+Math.random()*8)+'s'; s.style.animationDelay=(-Math.random()*12)+'s'; s.style.fontSize=(7+Math.random()*8)+'px'; app.appendChild(s); }
+}
+const show=id=>document.getElementById(id).classList.add('show'), hide=id=>document.getElementById(id).classList.remove('show');
+
+/* ---------- 이벤트 ---------- */
+document.getElementById('btnStartDay').addEventListener('click',()=>{hide('mStart');startDay();});
+document.getElementById('btnToShop').addEventListener('click',()=>{hide('mResult');renderShop();show('mShop');});
+document.getElementById('btnNextDay').addEventListener('click',()=>{hide('mShop');S.day++;save();renderStart();show('mStart');});
+document.getElementById('btnPause').addEventListener('click',()=>{ if(!running) return; paused=true; document.getElementById('menuTitle').textContent='잠깐 쉬는 중'; document.getElementById('menuBody').innerHTML='<p>타이머가 멈춰 있어요. 손님도 기다려 줘요.</p>'; show('mMenu'); });
+document.getElementById('btnMenu').addEventListener('click',()=>{ if(running){paused=true;} document.getElementById('menuTitle').textContent=running?'잠깐 쉬는 중':'메뉴'; document.getElementById('menuBody').innerHTML=running?'<p>타이머가 멈춰 있어요. 손님도 기다려 줘요.</p>':'<p>영업 준비 화면에서 "영업 시작"을 누르면 하루가 시작돼요.</p>'; show('mMenu'); });
+document.getElementById('btnResume').addEventListener('click',()=>{ hide('mMenu'); if(running){paused=false;lastT=performance.now();} });
+document.getElementById('btnHelp').addEventListener('click',()=>{ if(running) paused=true; show('mHelp'); });
+document.getElementById('btnCloseHelp').addEventListener('click',()=>{ hide('mHelp'); if(running){paused=false;lastT=performance.now();} });
+document.getElementById('btnStats').addEventListener('click',()=>{renderStats();show('mStats');});
+document.getElementById('btnCloseStats').addEventListener('click',()=>hide('mStats'));
+document.getElementById('btnSettings').addEventListener('click',()=>{renderSettings();show('mSettings');});
+document.getElementById('btnCloseSettings').addEventListener('click',()=>{hide('mSettings');renderTop();});
+document.getElementById('btnResetAll').addEventListener('click',()=>{ if(!confirm('가게를 처음부터 다시 시작할까요? 돈, 틀, 메뉴, 기록이 모두 사라져요.')) return; S=defaultSave(); save(); running=false; if(raf){cancelAnimationFrame(raf);raf=null;} D=null; hide('mStats'); hide('mMenu'); renderStart(); show('mStart'); renderQueue(); renderTray(); renderTop(); });
+document.getElementById('setName').addEventListener('change',e=>{P.name=e.target.value.trim()||'다솜네 붕어빵';savePref();renderTop();});
+document.querySelectorAll('#setLen button').forEach(b=>b.addEventListener('click',()=>{P.len=+b.dataset.v;savePref();renderSettings();}));
+document.querySelectorAll('#setSnow button').forEach(b=>b.addEventListener('click',()=>{P.snow=+b.dataset.v;savePref();renderSettings();makeSnow();}));
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&running){paused=true; document.getElementById('menuTitle').textContent='잠깐 쉬는 중'; document.getElementById('menuBody').innerHTML='<p>타이머가 멈춰 있어요. 손님도 기다려 줘요.</p>'; show('mMenu');} });
+
+/* ---------- 시작 ---------- */
+(function init(){
+  makeSnow(); renderTop(); renderQueue(); renderTray(); renderFills();
+  const g=document.getElementById('grill'); g.innerHTML=''; for(let i=0;i<S.up.mold;i++){ const d=document.createElement('div'); d.className='mold empty'; d.innerHTML=FISH+'<div class="tag">빈 틀</div>'; g.appendChild(d); }
+  const stall=document.getElementById('stall'); stall.dataset.cols=colsFor(S.up.mold);
+  renderStart(); show('mStart');
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
