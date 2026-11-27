@@ -327,14 +327,19 @@ const UPG={
   sign:{name:'반짝이는 간판',em:'✨',max:5,base:15000,mul:1.8,start:0,desc:n=>`손님이 더 자주 와요 (단계 ${n} → ${n+1})`},
   tray:{name:'큰 진열대',em:'🧺',max:4,base:7000,mul:1.7,start:0,desc:n=>`보관 ${8+4*n}개 → ${12+4*n}개`},
 };
-const LS_S='bung_save', LS_P='bung_pref';
+const VERSION='2026-11-27 v3';
+const LS_S='bung_save', LS_P='bung_pref', LS_D='bung_day';
 let S=null; // 저장 상태
 let P={name:'다솜네 붕어빵',len:100,snow:1};
 try{Object.assign(P,JSON.parse(localStorage.getItem(LS_P)||'{}'));}catch(e){}
-function defaultSave(){ return {money:0,day:1,up:{mold:2,fire:0,heater:0,chair:0,sign:0,tray:0},unlocked:['pat'],rep:50,stats:{days:0,sold:0,earned:0,best:0,burnt:0,lost:0,perfect:0,served:0},hist:[]}; }
+function defaultSave(){ return {money:0,day:1,phase:'start',lastResult:null,up:{mold:2,fire:0,heater:0,chair:0,sign:0,tray:0},unlocked:['pat'],rep:50,stats:{days:0,sold:0,earned:0,best:0,burnt:0,lost:0,perfect:0,served:0},hist:[]}; }
 try{ S=JSON.parse(localStorage.getItem(LS_S)||'null'); }catch(e){}
 if(!S||!S.up) S=defaultSave();
+if(!S.phase) S.phase='start';
 function save(){ try{localStorage.setItem(LS_S,JSON.stringify(S));}catch(e){} }
+let lastDaySave=0;
+function saveDay(force){ if(!D||!running) return; const now=performance.now(); if(!force&&now-lastDaySave<1000) return; lastDaySave=now; try{localStorage.setItem(LS_D,JSON.stringify({D,selFill,custSeq}));}catch(e){} }
+function clearDay(){ try{localStorage.removeItem(LS_D);}catch(e){} }
 function savePref(){ try{localStorage.setItem(LS_P,JSON.stringify(P));}catch(e){} }
 const won=n=>n.toLocaleString('ko-KR')+'원';
 const upCost=k=>Math.round(UPG[k].base*Math.pow(UPG[k].mul,S.up[k]-UPG[k].start)/100)*100;
@@ -353,9 +358,21 @@ function startDay(){
   D={time:P.len,total:P.len,molds:[],queue:[],stock:{},sales:0,tips:0,served:0,lost:0,burnt:0,perfect:0,baked:0,nextSpawn:1.5,spawned:0,ended:false};
   for(let i=0;i<n;i++) D.molds.push({state:'empty',type:null,t:0,perfect:false});
   if(!S.unlocked.includes(selFill)) selFill=S.unlocked[0];
+  S.phase='day'; save();
   buildGrill(); renderFills(); renderTray(); renderQueue(); renderTop();
   running=true; paused=false; lastT=performance.now(); if(raf) cancelAnimationFrame(raf); raf=requestAnimationFrame(tick);
+  saveDay(true);
   toast(`${S.day}일차 영업 시작! 빈 틀을 눌러 반죽을 부어요`);
+}
+// 영업 도중 껐다 켜도 그 자리에서 이어서
+function resumeDay(saved){
+  D=saved.D; selFill=saved.selFill||S.unlocked[0]; custSeq=saved.custSeq||0;
+  if(!S.unlocked.includes(selFill)) selFill=S.unlocked[0];
+  buildGrill(); renderFills(); renderTray(); renderQueue(); renderTop();
+  running=true; paused=true; lastT=performance.now(); if(raf) cancelAnimationFrame(raf); raf=requestAnimationFrame(tick);
+  document.getElementById('menuTitle').textContent='이어서 하기';
+  document.getElementById('menuBody').innerHTML=`<p>${S.day}일차 영업 도중이었어요. 남은 시간 ${Math.ceil(D.time)}초. 틀과 손님은 그대로 기다리고 있어요.</p>`;
+  show('mMenu');
 }
 function spawnInterval(){
   const repF=1.25-0.5*(S.rep/100); // 평판 높을수록 자주
@@ -393,7 +410,7 @@ function tick(now){
   const leaving=D.queue.filter(c=>c.pat<=0);
   if(leaving.length){ D.queue=D.queue.filter(c=>c.pat>0); D.lost+=leaving.length; S.rep=Math.max(0,S.rep-4*leaving.length); changed=true; toast('손님이 기다리다 가버렸어요 😠','err'); }
   if(changed) renderQueue(); else updatePatience();
-  renderTop();
+  renderTop(); saveDay();
   if(D.time<=0) endDay();
 }
 function burn(i){ const m=D.molds[i]; m.state='burnt'; m.t=0; D.burnt++; S.stats.burnt++; updateMold(i); popText(i,'탔어요 💨'); }
@@ -439,7 +456,6 @@ function endDay(){
   const total=D.sales+D.tips;
   S.stats.days++; S.stats.earned+=total; if(total>S.stats.best) S.stats.best=total; S.stats.lost+=D.lost;
   S.hist.unshift({day:S.day,total,served:D.served,lost:D.lost,burnt:D.burnt}); if(S.hist.length>30) S.hist.length=30;
-  save();
   const body=document.getElementById('resultBody');
   const stars=S.rep>=80?'★★★★★':S.rep>=60?'★★★★☆':S.rep>=40?'★★★☆☆':S.rep>=20?'★★☆☆☆':'★☆☆☆☆';
   body.innerHTML=`<div class="big">${won(total)}</div><div class="sub">${S.day}일차 매출 · 평판 <span class="star">${stars}</span></div>
@@ -451,6 +467,7 @@ function endDay(){
     <div class="kv"><span>놓친 손님</span><b>${D.lost+lostQueue}명</b></div>
     <div class="kv"><span>지갑</span><b class="money">${won(S.money)}</b></div>`;
   document.getElementById('resultTitle').textContent=D.served>=10?'🎉 오늘도 완판 분위기!':D.lost>=5?'😅 손님을 많이 놓쳤어요':'영업 끝';
+  S.phase='result'; S.lastResult={title:document.getElementById('resultTitle').textContent,html:body.innerHTML}; clearDay(); save();
   document.getElementById('mResult').classList.add('show');
   renderQueue(); renderTray(); renderTop();
 }
@@ -584,29 +601,36 @@ const show=id=>document.getElementById(id).classList.add('show'), hide=id=>docum
 
 /* ---------- 이벤트 ---------- */
 document.getElementById('btnStartDay').addEventListener('click',()=>{hide('mStart');startDay();});
-document.getElementById('btnToShop').addEventListener('click',()=>{hide('mResult');renderShop();show('mShop');});
-document.getElementById('btnNextDay').addEventListener('click',()=>{hide('mShop');S.day++;save();renderStart();show('mStart');});
+document.getElementById('btnToShop').addEventListener('click',()=>{hide('mResult');S.phase='shop';save();renderShop();show('mShop');});
+document.getElementById('btnNextDay').addEventListener('click',()=>{hide('mShop');S.day++;S.phase='start';save();renderStart();show('mStart');});
 document.getElementById('btnPause').addEventListener('click',()=>{ if(!running) return; paused=true; document.getElementById('menuTitle').textContent='잠깐 쉬는 중'; document.getElementById('menuBody').innerHTML='<p>타이머가 멈춰 있어요. 손님도 기다려 줘요.</p>'; show('mMenu'); });
 document.getElementById('btnMenu').addEventListener('click',()=>{ if(running){paused=true;} document.getElementById('menuTitle').textContent=running?'잠깐 쉬는 중':'메뉴'; document.getElementById('menuBody').innerHTML=running?'<p>타이머가 멈춰 있어요. 손님도 기다려 줘요.</p>':'<p>영업 준비 화면에서 "영업 시작"을 누르면 하루가 시작돼요.</p>'; show('mMenu'); });
 document.getElementById('btnResume').addEventListener('click',()=>{ hide('mMenu'); if(running){paused=false;lastT=performance.now();} });
+document.getElementById('mMenu').querySelector('.sheet').insertAdjacentHTML('beforeend',`<p style="text-align:center;color:var(--muted);font-size:11.5px;margin:12px 0 0">버전 ${VERSION}</p>`);
 document.getElementById('btnHelp').addEventListener('click',()=>{ if(running) paused=true; show('mHelp'); });
 document.getElementById('btnCloseHelp').addEventListener('click',()=>{ hide('mHelp'); if(running){paused=false;lastT=performance.now();} });
 document.getElementById('btnStats').addEventListener('click',()=>{renderStats();show('mStats');});
 document.getElementById('btnCloseStats').addEventListener('click',()=>hide('mStats'));
 document.getElementById('btnSettings').addEventListener('click',()=>{renderSettings();show('mSettings');});
 document.getElementById('btnCloseSettings').addEventListener('click',()=>{hide('mSettings');renderTop();});
-document.getElementById('btnResetAll').addEventListener('click',()=>{ if(!confirm('가게를 처음부터 다시 시작할까요? 돈, 틀, 메뉴, 기록이 모두 사라져요.')) return; S=defaultSave(); save(); running=false; if(raf){cancelAnimationFrame(raf);raf=null;} D=null; hide('mStats'); hide('mMenu'); renderStart(); show('mStart'); renderQueue(); renderTray(); renderTop(); });
+document.getElementById('btnResetAll').addEventListener('click',()=>{ if(!confirm('가게를 처음부터 다시 시작할까요? 돈, 틀, 메뉴, 기록이 모두 사라져요.')) return; S=defaultSave(); save(); clearDay(); running=false; if(raf){cancelAnimationFrame(raf);raf=null;} D=null; hide('mStats'); hide('mMenu'); renderStart(); show('mStart'); renderQueue(); renderTray(); renderTop(); });
 document.getElementById('setName').addEventListener('change',e=>{P.name=e.target.value.trim()||'다솜네 붕어빵';savePref();renderTop();});
 document.querySelectorAll('#setLen button').forEach(b=>b.addEventListener('click',()=>{P.len=+b.dataset.v;savePref();renderSettings();}));
 document.querySelectorAll('#setSnow button').forEach(b=>b.addEventListener('click',()=>{P.snow=+b.dataset.v;savePref();renderSettings();makeSnow();}));
-document.addEventListener('visibilitychange',()=>{ if(document.hidden&&running){paused=true; document.getElementById('menuTitle').textContent='잠깐 쉬는 중'; document.getElementById('menuBody').innerHTML='<p>타이머가 멈춰 있어요. 손님도 기다려 줘요.</p>'; show('mMenu');} });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&running){saveDay(true); paused=true; document.getElementById('menuTitle').textContent='잠깐 쉬는 중'; document.getElementById('menuBody').innerHTML='<p>타이머가 멈춰 있어요. 손님도 기다려 줘요.</p>'; show('mMenu');} });
+
+window.addEventListener('pagehide',()=>{ if(running) saveDay(true); });
 
 /* ---------- 시작 ---------- */
 (function init(){
   makeSnow(); renderTop(); renderQueue(); renderTray(); renderFills();
   const g=document.getElementById('grill'); g.innerHTML=''; for(let i=0;i<S.up.mold;i++){ const d=document.createElement('div'); d.className='mold empty'; d.innerHTML=FISH+'<div class="tag">빈 틀</div>'; g.appendChild(d); }
   const stall=document.getElementById('stall'); stall.dataset.cols=colsFor(S.up.mold);
-  renderStart(); show('mStart');
+  let dayData=null; try{ dayData=JSON.parse(localStorage.getItem(LS_D)||'null'); }catch(e){}
+  if(S.phase==='day' && dayData && dayData.D && dayData.D.molds && dayData.D.molds.length===S.up.mold && dayData.D.time>0){ resumeDay(dayData); }
+  else if(S.phase==='result' && S.lastResult){ document.getElementById('resultTitle').textContent=S.lastResult.title; document.getElementById('resultBody').innerHTML=S.lastResult.html; show('mResult'); }
+  else if(S.phase==='shop'){ renderShop(); show('mShop'); }
+  else { S.phase='start'; renderStart(); show('mStart'); }
   if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
