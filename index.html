@@ -22,8 +22,8 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{font-family:var(--sans);color:var(--ink);background:var(--night-deep);overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;padding-top:env(safe-area-inset-top)}
-#app{height:100vh;height:100dvh;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--night-deep) 0%,var(--night) 35%,var(--sky) 100%);position:relative;overflow:hidden}
+body{font-family:var(--sans);color:var(--ink);background:var(--night-deep);overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#app{height:100vh;height:-webkit-fill-available;height:100dvh;padding-top:env(safe-area-inset-top);display:flex;flex-direction:column;background:linear-gradient(180deg,var(--night-deep) 0%,var(--night) 35%,var(--sky) 100%);position:relative;overflow:hidden}
 button{font-family:inherit;font-size:14px;font-weight:700;border:0;border-radius:10px;padding:9px 12px;cursor:pointer;color:var(--ink);background:var(--paper)}
 button:disabled{opacity:.45;cursor:default}
 .btn-accent{background:var(--accent);color:#fff}
@@ -109,7 +109,7 @@ button:disabled{opacity:.45;cursor:default}
 #tray .none{color:rgba(255,255,255,.7);font-size:12.5px;font-weight:600;padding:4px 6px}
 #fills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0;margin-top:6px}
 #fills::-webkit-scrollbar{display:none}
-.fillchip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;background:rgba(255,255,255,.9);border:2px solid transparent;border-radius:12px;padding:5px 10px;cursor:pointer;min-width:62px}
+.fillchip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:0;background:rgba(255,255,255,.9);border:2px solid transparent;border-radius:12px;padding:4px 10px;cursor:pointer;min-width:62px}
 .fillchip.on{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px rgba(232,116,60,.25)}
 .fillchip .em{font-size:20px;line-height:1.1}
 .fillchip .nm{font-size:11.5px;font-weight:800}
@@ -160,8 +160,7 @@ button:disabled{opacity:.45;cursor:default}
 #left{flex:1;min-height:0;display:flex;flex-direction:column}
 #right{flex:0 0 auto}
 @media (orientation: landscape) and (max-height: 620px){
-  body{padding-top:0}
-  #app{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  #app{padding-top:0;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
   #main{flex-direction:row;gap:8px;padding:0 8px 8px}
   #left{flex:1;min-width:0;display:flex;flex-direction:column}
   #right{flex:0 0 42%;display:flex;flex-direction:column;min-height:0}
