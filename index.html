@@ -243,7 +243,7 @@ button:disabled{opacity:.45;cursor:default}
   <div class="row"><span>가게 이름</span><input type="text" id="setName" maxlength="10" style="font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;width:140px;text-align:right;background:#fff"></div>
   <div class="row"><span>하루 길이</span><div class="seg" id="setLen"><button data-v="80">짧게</button><button data-v="100">보통</button><button data-v="130">길게</button></div></div>
   <div class="row"><span>눈 내리기</span><div class="seg" id="setSnow"><button data-v="1">켜기</button><button data-v="0">끄기</button></div></div>
-  <p class="note">하루 길이는 다음 날부터 적용돼요. 짧으면 손님도 그만큼 적게 와요.</p>
+  <p class="note">기본 길이예요. 여기에 날이 갈수록 3초씩(최대 45초), 전구 업그레이드마다 15초가 더해져요. 다음 날부터 적용돼요.</p>
   <div class="btns"><button class="btn-accent" id="btnCloseSettings">닫기</button></div>
 </div></div>
 
@@ -266,7 +266,8 @@ button:disabled{opacity:.45;cursor:default}
   <h3>키우기</h3>
   <ul>
     <li>하루가 끝나면 장을 봐요. <b>틀</b>을 늘리면(최대 20개) 한 번에 더 많이 굽고, <b>새 속</b>을 사면 손님이 그 메뉴도 주문해요(값이 더 비싸요).</li>
-    <li>가스불(빨리 굽기), 난로(손님 인내심), 의자(줄 길이), 간판(손님 수), 진열대(보관 수)도 올릴 수 있어요.</li>
+    <li>가스불(빨리 굽기), 난로(손님 인내심), 의자(줄 길이), 간판(손님 수), 진열대(보관 수), 전구(영업 시간)도 올릴 수 있어요.</li>
+    <li>영업 시간은 날이 갈수록 조금씩 길어지고, 전구를 달면 더 길어져요.</li>
     <li>날이 갈수록 손님이 많아지고 주문도 커져요.</li>
   </ul>
   <div class="btns"><button class="btn-accent" id="btnCloseHelp">닫기</button></div>
@@ -320,8 +321,9 @@ const UPG={
   chair:{name:'간이 의자',em:'🪑',max:6,base:12000,mul:1.8,start:0,desc:n=>`줄 설 수 있는 손님 ${3+n}명 → ${4+n}명`},
   sign:{name:'반짝이는 간판',em:'✨',max:8,base:15000,mul:1.8,start:0,desc:n=>`손님이 더 자주 와요 (단계 ${n} → ${n+1})`},
   tray:{name:'큰 진열대',em:'🧺',max:6,base:7000,mul:1.7,start:0,desc:n=>`보관 ${8+4*n}개 → ${12+4*n}개`},
+  lamp:{name:'전구 달기',em:'💡',max:5,base:14000,mul:1.8,start:0,desc:n=>`밤늦게까지 영업. 영업 시간 +${15*n}초 → +${15*(n+1)}초`},
 };
-const VERSION='2026-11-28 v4';
+const VERSION='2026-11-28 v5';
 const LS_S='bung_save', LS_P='bung_pref', LS_D='bung_day';
 let S=null; // 저장 상태
 let P={name:'다솜네 붕어빵',len:100,snow:1};
@@ -330,6 +332,7 @@ function defaultSave(){ return {money:0,day:1,phase:'start',lastResult:null,up:{
 try{ S=JSON.parse(localStorage.getItem(LS_S)||'null'); }catch(e){}
 if(!S||!S.up) S=defaultSave();
 if(!S.phase) S.phase='start';
+for(const k of Object.keys(UPG)) if(S.up[k]===undefined) S.up[k]=UPG[k].start;
 function save(){ try{localStorage.setItem(LS_S,JSON.stringify(S));}catch(e){} }
 let lastDaySave=0;
 function saveDay(force){ if(!D||!running) return; const now=performance.now(); if(!force&&now-lastDaySave<1000) return; lastDaySave=now; try{localStorage.setItem(LS_D,JSON.stringify({D,selFill,custSeq}));}catch(e){} }
@@ -341,6 +344,8 @@ const trayCap=()=>8+4*S.up.tray;
 const queueMax=()=>3+S.up.chair;
 const patienceBase=()=>22+4*S.up.heater;
 const fireMul=()=>1-0.08*S.up.fire;
+// 하루 길이: 기본(설정) + 날이 갈수록 3초씩(최대 +45초) + 전구 업그레이드 15초/단계
+const dayLength=()=>P.len+Math.min(Math.max(S.day-1,0),15)*3+15*(S.up.lamp||0);
 
 /* ---------- 하루(영업) 상태 ---------- */
 let D=null; // {time, molds, queue, stock, ...}
@@ -349,7 +354,8 @@ const GRACE_FLIP=4, GRACE_DONE=9, PERFECT=1.4;
 
 function startDay(){
   const n=S.up.mold;
-  D={time:P.len,total:P.len,molds:[],queue:[],stock:{},sales:0,tips:0,served:0,lost:0,burnt:0,perfect:0,baked:0,nextSpawn:1.5,spawned:0,ended:false};
+  const len=dayLength();
+  D={time:len,total:len,molds:[],queue:[],stock:{},sales:0,tips:0,served:0,lost:0,burnt:0,perfect:0,baked:0,nextSpawn:1.5,spawned:0,ended:false};
   for(let i=0;i<n;i++) D.molds.push({state:'empty',type:null,t:0,perfect:false});
   if(!S.unlocked.includes(selFill)) selFill=S.unlocked[0];
   S.phase='day'; save();
@@ -469,7 +475,7 @@ function endDay(){
 /* ---------- 렌더 ---------- */
 function renderTop(){
   document.getElementById('dayLabel').textContent=`${S.day}일차`;
-  const t=D?Math.max(0,Math.ceil(D.time)):P.len; const el=document.getElementById('timeLabel');
+  const t=D?Math.max(0,Math.ceil(D.time)):dayLength(); const el=document.getElementById('timeLabel');
   el.textContent='⏱ '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); el.classList.toggle('hot',running&&t<=15);
   document.getElementById('moneyLabel').textContent='💰 '+won(S.money);
   document.getElementById('stallSign').textContent='🐟 '+P.name;
@@ -581,7 +587,7 @@ function renderStart(){
   } else {
     t.textContent=`${S.day}일차 영업 준비`;
     const nxt=TYPES.find(x=>!S.unlocked.includes(x.k));
-    b.innerHTML=`<div class="kv"><span>지갑</span><b class="money">${won(S.money)}</b></div><div class="kv"><span>틀</span><b>${S.up.mold}개</b></div><div class="kv"><span>메뉴</span><b>${S.unlocked.map(k=>TYPE[k].em).join(' ')}</b></div><div class="kv"><span>평판</span><b class="star">${'★'.repeat(Math.max(1,Math.round(S.rep/20)))}</b></div>${nxt?`<div class="goal">🎯 다음 메뉴 ${nxt.em} ${nxt.name}: ${won(nxt.cost)}</div>`:''}`;
+    const L=dayLength(); b.innerHTML=`<div class="kv"><span>지갑</span><b class="money">${won(S.money)}</b></div><div class="kv"><span>오늘 영업 시간</span><b>${Math.floor(L/60)}분 ${L%60}초</b></div><div class="kv"><span>틀</span><b>${S.up.mold}개</b></div><div class="kv"><span>메뉴</span><b>${S.unlocked.map(k=>TYPE[k].em).join(' ')}</b></div><div class="kv"><span>평판</span><b class="star">${'★'.repeat(Math.max(1,Math.round(S.rep/20)))}</b></div>${nxt?`<div class="goal">🎯 다음 메뉴 ${nxt.em} ${nxt.name}: ${won(nxt.cost)}</div>`:''}`;
   }
 }
 function renderStats(){
