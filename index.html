@@ -64,11 +64,8 @@ button:disabled{opacity:.45;cursor:default}
 #stall{flex:1;min-height:0;margin:0 8px;background:linear-gradient(180deg,#B4552F,#8E3F22 46px,var(--iron) 46px,var(--iron) 100%);border-radius:18px 18px 0 0;display:flex;flex-direction:column;position:relative;z-index:2;box-shadow:0 -6px 24px rgba(0,0,0,.35)}
 #stall::before{content:"";position:absolute;left:0;right:0;top:0;height:46px;background:repeating-linear-gradient(90deg,transparent 0 28px,rgba(255,255,255,.18) 28px 56px);border-radius:18px 18px 0 0;pointer-events:none}
 #stallSign{position:absolute;top:12px;left:0;right:0;text-align:center;color:#fff;font-weight:800;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.4);letter-spacing:1px;pointer-events:none}
-#grill{flex:1;min-height:0;margin:54px 10px 8px;display:grid;gap:8px;align-content:center;justify-content:center}
-#stall[data-cols="2"] #grill{grid-template-columns:repeat(2,minmax(0,120px))}
-#stall[data-cols="3"] #grill{grid-template-columns:repeat(3,minmax(0,110px))}
-#stall[data-cols="4"] #grill{grid-template-columns:repeat(4,minmax(0,92px))}
-.mold{aspect-ratio:1/1.15;background:radial-gradient(ellipse at 50% 45%,#4A474F,var(--iron-deep) 70%);border-radius:16px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 0 3px 8px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.08);overflow:hidden}
+#grill{flex:1;min-height:0;margin:54px 10px 8px;display:grid;gap:8px;align-content:center;justify-content:center;--ms:100px}
+.mold{width:var(--ms);height:calc(var(--ms) * 1.15);background:radial-gradient(ellipse at 50% 45%,#4A474F,var(--iron-deep) 70%);border-radius:16px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 0 3px 8px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.08);overflow:hidden}
 .mold svg{width:82%;height:auto;display:block}
 .mold .fish{fill:#1F1D23}
 .mold.cookA .fish,.mold.flip .fish{fill:var(--batter)}
@@ -83,11 +80,11 @@ button:disabled{opacity:.45;cursor:default}
 .mold.cookA .feat.rim,.mold.flip .feat.rim{stroke:rgba(120,90,40,.18)}
 .mold.done .feat.rim{stroke:rgba(70,40,10,.32)}
 .mold.burnt .feat.line,.mold.burnt .feat.rim{display:block;stroke:rgba(255,220,180,.16)}
-.mold .fill{position:absolute;font-size:17px;top:34%;left:54%;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
-.mold .bar{position:absolute;left:10%;right:10%;bottom:8%;height:7px;background:rgba(0,0,0,.45);border-radius:4px;overflow:hidden}
+.mold .fill{position:absolute;font-size:clamp(11px,calc(var(--ms) * .2),18px);top:34%;left:54%;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.mold .bar{position:absolute;left:10%;right:10%;bottom:7%;height:clamp(4px,calc(var(--ms) * .07),7px);background:rgba(0,0,0,.45);border-radius:4px;overflow:hidden}
 .mold .bar i{display:block;height:100%;width:0;background:var(--warn)}
 .mold.cookB .bar i{background:var(--accent)}
-.mold .tag{position:absolute;top:6%;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:800;color:#fff;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.mold .tag{position:absolute;top:5%;left:50%;transform:translateX(-50%);font-size:clamp(9px,calc(var(--ms) * .14),12px);font-weight:800;color:#fff;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:999px;white-space:nowrap}
 .mold.flip{animation:pulse .6s infinite alternate}
 .mold.done{animation:pulse .9s infinite alternate}
 .mold.flip .tag{background:var(--warn);color:#2B2520}
@@ -170,11 +167,8 @@ button:disabled{opacity:.45;cursor:default}
   #bottom{margin:0;border-radius:16px;flex:1;display:flex;flex-direction:column;padding:8px 10px}
   #tray{flex:1;align-content:flex-start}
   #fills{flex-wrap:wrap;overflow:visible}
-  #grill{margin:52px 8px 6px}
-  #stall[data-cols="2"] #grill{grid-template-columns:repeat(2,minmax(0,96px))}
-  #stall[data-cols="3"] #grill{grid-template-columns:repeat(3,minmax(0,86px))}
-  #stall[data-cols="4"] #grill{grid-template-columns:repeat(4,minmax(0,78px))}
-  #stall[data-cols="4"][data-rows="3"] #grill{grid-template-columns:repeat(6,minmax(0,70px))}
+  #grill{margin:52px 8px 6px;gap:6px}
+  #queue{min-height:84px}
   .modal{align-items:center} .sheet{border-radius:20px;max-height:94dvh}
 }
 </style>
@@ -271,7 +265,7 @@ button:disabled{opacity:.45;cursor:default}
   </ul>
   <h3>키우기</h3>
   <ul>
-    <li>하루가 끝나면 장을 봐요. <b>틀</b>을 늘리면 한 번에 더 많이 굽고, <b>새 속</b>을 사면 손님이 그 메뉴도 주문해요(값이 더 비싸요).</li>
+    <li>하루가 끝나면 장을 봐요. <b>틀</b>을 늘리면(최대 20개) 한 번에 더 많이 굽고, <b>새 속</b>을 사면 손님이 그 메뉴도 주문해요(값이 더 비싸요).</li>
     <li>가스불(빨리 굽기), 난로(손님 인내심), 의자(줄 길이), 간판(손님 수), 진열대(보관 수)도 올릴 수 있어요.</li>
     <li>날이 갈수록 손님이 많아지고 주문도 커져요.</li>
   </ul>
@@ -320,14 +314,14 @@ function avatarSVG(a,angry){
   </svg>`;
 }
 const UPG={
-  mold:{name:'붕어빵 틀 추가',em:'🐟',max:12,base:8000,mul:1.6,start:2,desc:n=>`틀 ${n}개 → ${n+1}개. 한 번에 더 많이 구워요`},
+  mold:{name:'붕어빵 틀 추가',em:'🐟',max:20,base:8000,mul:1.38,start:2,desc:n=>`틀 ${n}개 → ${n+1}개. 한 번에 더 많이 구워요`},
   fire:{name:'센 가스불',em:'🔥',max:5,base:10000,mul:1.8,start:0,desc:n=>`굽는 시간 ${8*n}% → ${8*(n+1)}% 단축`},
-  heater:{name:'난로',em:'🪵',max:5,base:9000,mul:1.8,start:0,desc:n=>`손님 인내심 +${4*(n+1)}초 (지금 +${4*n}초)`},
-  chair:{name:'간이 의자',em:'🪑',max:4,base:12000,mul:1.8,start:0,desc:n=>`줄 설 수 있는 손님 ${3+n}명 → ${4+n}명`},
-  sign:{name:'반짝이는 간판',em:'✨',max:5,base:15000,mul:1.8,start:0,desc:n=>`손님이 더 자주 와요 (단계 ${n} → ${n+1})`},
-  tray:{name:'큰 진열대',em:'🧺',max:4,base:7000,mul:1.7,start:0,desc:n=>`보관 ${8+4*n}개 → ${12+4*n}개`},
+  heater:{name:'난로',em:'🪵',max:6,base:9000,mul:1.8,start:0,desc:n=>`손님 인내심 +${4*(n+1)}초 (지금 +${4*n}초)`},
+  chair:{name:'간이 의자',em:'🪑',max:6,base:12000,mul:1.8,start:0,desc:n=>`줄 설 수 있는 손님 ${3+n}명 → ${4+n}명`},
+  sign:{name:'반짝이는 간판',em:'✨',max:8,base:15000,mul:1.8,start:0,desc:n=>`손님이 더 자주 와요 (단계 ${n} → ${n+1})`},
+  tray:{name:'큰 진열대',em:'🧺',max:6,base:7000,mul:1.7,start:0,desc:n=>`보관 ${8+4*n}개 → ${12+4*n}개`},
 };
-const VERSION='2026-11-27 v3';
+const VERSION='2026-11-28 v4';
 const LS_S='bung_save', LS_P='bung_pref', LS_D='bung_day';
 let S=null; // 저장 상태
 let P={name:'다솜네 붕어빵',len:100,snow:1};
@@ -376,7 +370,7 @@ function resumeDay(saved){
 }
 function spawnInterval(){
   const repF=1.25-0.5*(S.rep/100); // 평판 높을수록 자주
-  return Math.max(2.6,(8.5-Math.min(S.day,15)*0.35-S.up.sign*0.55)*repF);
+  return Math.max(2.0,(8.5-Math.min(S.day,15)*0.35-S.up.sign*0.5)*repF);
 }
 function makeCustomer(){
   const day=S.day; const r=Math.random();
@@ -480,7 +474,16 @@ function renderTop(){
   document.getElementById('moneyLabel').textContent='💰 '+won(S.money);
   document.getElementById('stallSign').textContent='🐟 '+P.name;
 }
-const colsFor=n=>n<=2?2:n===3?3:n===4?2:n<=9?3:4;
+// 틀 개수와 화면 크기에 맞춰 열 수·틀 크기를 자동으로 정한다
+function layoutGrill(){
+  const g=document.getElementById('grill'); const n=g.children.length; if(!n) return;
+  const gw=g.clientWidth, gh=g.clientHeight; const gap=parseFloat(getComputedStyle(g).columnGap)||8;
+  let best={size:0,cols:1};
+  for(let cols=1;cols<=n;cols++){ const rows=Math.ceil(n/cols); const w=(gw-gap*(cols-1))/cols; const h=(gh-gap*(rows-1))/rows/1.15; const size=Math.min(w,h,118); if(size>=best.size) best={size,cols}; }
+  const size=Math.max(30,Math.min(Math.floor(best.size),118));
+  g.style.setProperty('--ms',size+'px'); g.style.gridTemplateColumns=`repeat(${best.cols},${size}px)`;
+}
+window.addEventListener('resize',()=>layoutGrill());
 const FISH='<svg viewBox="0 0 140 92" xmlns="http://www.w3.org/2000/svg">'+
 '<defs><radialGradient id="bhl" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>'+
 '<path class="fish" d="M6 46 C6 31 20 17 46 15 C53 14 57 6 65 7 C71 8 73 13 78 15 C92 17 104 25 112 35 C117 31 123 27 131 23 C127 31 126 39 126 46 C126 53 127 61 131 69 C123 65 117 61 112 57 C104 67 92 75 78 77 C73 79 71 84 65 85 C57 86 53 78 46 77 C20 75 6 61 6 46 Z"/>'+
@@ -498,8 +501,8 @@ const FISH='<svg viewBox="0 0 140 92" xmlns="http://www.w3.org/2000/svg">'+
 '</g></svg>';
 function buildGrill(){
   const g=document.getElementById('grill'); g.innerHTML='';
-  const n=D.molds.length; const cols=colsFor(n); const stall=document.getElementById('stall'); stall.dataset.cols=cols; stall.dataset.rows=Math.ceil(n/cols);
   D.molds.forEach((m,i)=>{ const d=document.createElement('div'); d.className='mold empty'; d.dataset.i=i; d.innerHTML=FISH+'<div class="fill"></div><div class="tag"></div><div class="bar"><i></i></div>'; d.addEventListener('click',()=>onMold(i)); g.appendChild(d); updateMold(i); });
+  layoutGrill();
 }
 function updateMold(i){
   const m=D.molds[i]; const d=document.querySelector(`.mold[data-i="${i}"]`); if(!d) return;
@@ -625,7 +628,7 @@ window.addEventListener('pagehide',()=>{ if(running) saveDay(true); });
 (function init(){
   makeSnow(); renderTop(); renderQueue(); renderTray(); renderFills();
   const g=document.getElementById('grill'); g.innerHTML=''; for(let i=0;i<S.up.mold;i++){ const d=document.createElement('div'); d.className='mold empty'; d.innerHTML=FISH+'<div class="tag">빈 틀</div>'; g.appendChild(d); }
-  const stall=document.getElementById('stall'); stall.dataset.cols=colsFor(S.up.mold);
+  layoutGrill();
   let dayData=null; try{ dayData=JSON.parse(localStorage.getItem(LS_D)||'null'); }catch(e){}
   if(S.phase==='day' && dayData && dayData.D && dayData.D.molds && dayData.D.molds.length===S.up.mold && dayData.D.time>0){ resumeDay(dayData); }
   else if(S.phase==='result' && S.lastResult){ document.getElementById('resultTitle').textContent=S.lastResult.title; document.getElementById('resultBody').innerHTML=S.lastResult.html; show('mResult'); }
