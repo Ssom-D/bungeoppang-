@@ -46,8 +46,9 @@ button:disabled{opacity:.45;cursor:default}
 /* 손님 줄 */
 #queueWrap{padding:2px 10px 6px;position:relative;z-index:2}
 #queueLabel{color:rgba(255,255,255,.8);font-size:11.5px;font-weight:600;margin:0 2px 4px}
-#queue{display:flex;gap:8px;min-height:96px;align-items:flex-end}
-.cust{flex:1 1 0;min-width:0;max-width:120px;background:rgba(255,255,255,.95);border-radius:14px;padding:6px 6px 7px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;position:relative;border:2px solid transparent;transition:transform .1s}
+#queue{display:flex;gap:8px;min-height:96px;align-items:flex-end;overflow-x:auto;scrollbar-width:none}
+#queue::-webkit-scrollbar{display:none}
+.cust{flex:1 0 78px;min-width:78px;max-width:120px;background:rgba(255,255,255,.95);border-radius:14px;padding:6px 6px 7px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;position:relative;border:2px solid transparent;transition:transform .1s}
 .cust.ready{border-color:var(--good);box-shadow:0 0 0 3px rgba(62,155,107,.25)}
 .cust.angry{border-color:var(--danger)}
 .cust .face{line-height:0} .cust .face svg{display:block}
@@ -316,14 +317,14 @@ function avatarSVG(a,angry){
 }
 const UPG={
   mold:{name:'붕어빵 틀 추가',em:'🐟',max:20,base:8000,mul:1.38,start:2,desc:n=>`틀 ${n}개 → ${n+1}개. 한 번에 더 많이 구워요`},
-  fire:{name:'센 가스불',em:'🔥',max:5,base:10000,mul:1.8,start:0,desc:n=>`굽는 시간 ${8*n}% → ${8*(n+1)}% 단축`},
-  heater:{name:'난로',em:'🪵',max:6,base:9000,mul:1.8,start:0,desc:n=>`손님 인내심 +${4*(n+1)}초 (지금 +${4*n}초)`},
-  chair:{name:'간이 의자',em:'🪑',max:6,base:12000,mul:1.8,start:0,desc:n=>`줄 설 수 있는 손님 ${3+n}명 → ${4+n}명`},
-  sign:{name:'반짝이는 간판',em:'✨',max:8,base:15000,mul:1.8,start:0,desc:n=>`손님이 더 자주 와요 (단계 ${n} → ${n+1})`},
-  tray:{name:'큰 진열대',em:'🧺',max:6,base:7000,mul:1.7,start:0,desc:n=>`보관 ${8+4*n}개 → ${12+4*n}개`},
-  lamp:{name:'전구 달기',em:'💡',max:5,base:14000,mul:1.8,start:0,desc:n=>`밤늦게까지 영업. 영업 시간 +${15*n}초 → +${15*(n+1)}초`},
+  fire:{name:'센 가스불',em:'🔥',max:10,base:10000,mul:1.55,start:0,desc:n=>`굽는 시간 ${5*n}% → ${5*(n+1)}% 단축`},
+  heater:{name:'난로',em:'🪵',max:12,base:9000,mul:1.5,start:0,desc:n=>`손님 인내심 +${3*n}초 → +${3*(n+1)}초`},
+  chair:{name:'간이 의자',em:'🪑',max:8,base:12000,mul:1.6,start:0,desc:n=>`줄 설 수 있는 손님 ${3+n}명 → ${4+n}명`},
+  sign:{name:'반짝이는 간판',em:'✨',max:12,base:15000,mul:1.5,start:0,desc:n=>`손님이 더 자주 와요 (단계 ${n} → ${n+1})`},
+  tray:{name:'큰 진열대',em:'🧺',max:15,base:7000,mul:1.42,start:0,desc:n=>`보관 ${8+6*n}개 → ${14+6*n}개`},
+  lamp:{name:'전구 달기',em:'💡',max:12,base:14000,mul:1.5,start:0,desc:n=>`밤늦게까지 영업. 영업 시간 +${12*n}초 → +${12*(n+1)}초`},
 };
-const VERSION='2026-11-28 v5';
+const VERSION='2026-12-24 v7';
 const LS_S='bung_save', LS_P='bung_pref', LS_D='bung_day';
 let S=null; // 저장 상태
 let P={name:'다솜네 붕어빵',len:100,snow:1};
@@ -340,12 +341,12 @@ function clearDay(){ try{localStorage.removeItem(LS_D);}catch(e){} }
 function savePref(){ try{localStorage.setItem(LS_P,JSON.stringify(P));}catch(e){} }
 const won=n=>n.toLocaleString('ko-KR')+'원';
 const upCost=k=>Math.round(UPG[k].base*Math.pow(UPG[k].mul,S.up[k]-UPG[k].start)/100)*100;
-const trayCap=()=>8+4*S.up.tray;
+const trayCap=()=>8+6*S.up.tray;
 const queueMax=()=>3+S.up.chair;
-const patienceBase=()=>22+4*S.up.heater;
-const fireMul=()=>1-0.08*S.up.fire;
+const patienceBase=()=>22+3*S.up.heater;
+const fireMul=()=>1-0.05*S.up.fire;
 // 하루 길이: 기본(설정) + 날이 갈수록 3초씩(최대 +45초) + 전구 업그레이드 15초/단계
-const dayLength=()=>P.len+Math.min(Math.max(S.day-1,0),15)*3+15*(S.up.lamp||0);
+const dayLength=()=>P.len+Math.min(Math.max(S.day-1,0),15)*3+12*(S.up.lamp||0);
 
 /* ---------- 하루(영업) 상태 ---------- */
 let D=null; // {time, molds, queue, stock, ...}
@@ -376,7 +377,7 @@ function resumeDay(saved){
 }
 function spawnInterval(){
   const repF=1.25-0.5*(S.rep/100); // 평판 높을수록 자주
-  return Math.max(2.0,(8.5-Math.min(S.day,15)*0.35-S.up.sign*0.5)*repF);
+  return Math.max(1.5,(8.5-Math.min(S.day,15)*0.35-S.up.sign*0.4)*repF);
 }
 function makeCustomer(){
   const day=S.day; const r=Math.random();
